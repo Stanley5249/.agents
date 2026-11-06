@@ -54,14 +54,9 @@ Follow a project's conventions and contributing guide over the rules below.
 
 ### Commits
 
-Keep commits in reviewable units:
+Keep each commit to one reviewable change, such as a feature with its tests, a refactor, a rename, a fix, or a dependency update.
 
-- A feature with its tests.
-- A refactor. Keep a rename or move in its own unit to keep the diff clean.
-- A fix for one problem.
-- A dependency update.
-
-Amend an unpushed commit to fix a mistake you just made in that commit.
+Amend unpushed commits to fix immediate mistakes.
 
 Use Conventional Commits:
 
