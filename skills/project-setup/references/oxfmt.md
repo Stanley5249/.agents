@@ -1,6 +1,6 @@
 # oxfmt
 
-Prefer [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for JS, TS, Svelte, CSS, HTML, JSON, YAML, and Markdown. Svelte and Tailwind CSS plugins are built in.
+Prefer [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for JS, TS, Svelte, CSS, HTML, JSON, YAML, TOML, and Markdown. Svelte and Tailwind CSS plugins are built in.
 
 ## Install and run
 
@@ -12,9 +12,8 @@ Prefer [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for JS, TS, Svelt
 
 Put the configuration in `.oxfmtrc.json` at the repository root. Point `$schema` at `./node_modules/oxfmt/configuration_schema.json` when the package is installed, because it matches the running version, and at `https://cdn.jsdelivr.net/npm/oxfmt/configuration_schema.json` otherwise.
 
-Record only settings that differ from the defaults, and check a default in the schema instead of guessing:
+Leave `printWidth` unset. Check the schema and set only options that differ from the defaults:
 
-- `printWidth`: the default is 100 but Prettier's is 80, so set 80 to keep Prettier-era output.
 - `svelte`: `{}` enables `.svelte` files and needs the `svelte` package.
 - `sortTailwindcss`: `{ "stylesheet": "src/app.css" }` sorts classes for Tailwind CSS v4.
 - `ignorePatterns`: gitignore-style globs rooted at the config's directory.
@@ -24,8 +23,14 @@ Record only settings that differ from the defaults, and check a default in the s
 
 oxfmt already skips `node_modules` and reads `.gitignore` and `.prettierignore`. Put the rest in `ignorePatterns` instead of a `.prettierignore`, and ignore only these tracked files, because an ignored file is not formatted on save either:
 
-- Files another formatter owns. oxfmt formats TOML too, so add `"**/*.toml"` when `tombi` owns TOML, or the two formatters fight and parallel recipes race.
+- Files that another formatter handles, because two formatters can try to write the same file in parallel.
 - Vendored files that must stay byte-identical to upstream, such as skills installed with `bunx skills add`.
+
+## Migration from Tombi formatting
+
+- Remove the `**/*.toml` pattern from `ignorePatterns` so oxfmt can format TOML.
+- Remove `tombi format` from justfile recipes and CI. Keep existing `tombi lint` checks and their settings.
+- Follow the [Zed setup](zed.md#formatting-with-oxfmt) for TOML.
 
 ## Agent use
 

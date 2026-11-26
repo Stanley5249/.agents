@@ -19,7 +19,7 @@ Read the reference for each tool you touch, and the `rust`, `python`, or `javasc
 - Add `* text=auto eol=lf` to a root `.gitattributes` before history accumulates.
 - Mark each generated lockfile `merge=binary linguist-generated=true -diff`, so a 3-way merge cannot corrupt it and its diff stays collapsed.
 - Check upstream templates and dependency licenses for compatibility. Default to dual `LICENSE-APACHE` and `LICENSE-MIT` for Rust crates, and an MIT `LICENSE` otherwise.
-- Format TOML with `tombi`, configured in `tombi.toml`, whatever the package manager.
+- Use oxfmt to format TOML in the CLI and Zed. Keep Tombi only for linting.
 - Scope a secondary language's toolchain to the subdirectory that needs it.
 
 ## CI

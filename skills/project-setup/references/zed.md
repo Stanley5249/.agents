@@ -26,25 +26,13 @@
       "HTML": { "formatter": { "language_server": { "name": "oxfmt" } } },
       "CSS": { "formatter": { "language_server": { "name": "oxfmt" } } },
       "YAML": { "formatter": { "language_server": { "name": "oxfmt" } } },
+      "TOML": { "formatter": { "language_server": { "name": "oxfmt" } } },
       "Markdown": { "formatter": { "language_server": { "name": "oxfmt" } } }
     }
   }
   ```
 
-## Other formatters
-
-- When another tool owns a language, select that tool's formatter and exclude oxfmt for that language. For example, when `tombi` owns TOML:
-
-  ```json
-  {
-    "languages": {
-      "TOML": {
-        "formatter": { "language_server": { "name": "tombi" } },
-        "language_servers": ["!oxfmt", "..."]
-      }
-    }
-  }
-  ```
+- For TOML, use an Oxc extension version that supports TOML formatting. Remove `!oxfmt` from `languages.TOML.language_servers` if present. Keep the Tombi language server if the project uses its diagnostics.
 
 ## Linters
 

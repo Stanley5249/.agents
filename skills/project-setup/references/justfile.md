@@ -34,13 +34,13 @@ Give every project a justfile as its command surface for recurring tasks. Docs m
 
   ```just
   [parallel]
-  fmt: _fmt-tombi _fmt-just
+  fmt: _fmt-oxfmt _fmt-just
 
   [parallel]
-  check: (_fmt-tombi "--check") (_fmt-just "--check") lint
+  check: (_fmt-oxfmt "--check") (_fmt-just "--check") lint
 
-  _fmt-tombi *args:
-      tombi format --quiet {{ args }} .
+  _fmt-oxfmt *args:
+      bunx oxfmt {{ args }}
 
   _fmt-just *args:
       just --fmt {{ args }}

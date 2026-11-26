@@ -30,6 +30,13 @@
           "name": "oxfmt"
         }
       }
+    },
+    "TOML": {
+      "formatter": {
+        "language_server": {
+          "name": "oxfmt"
+        }
+      }
     }
   }
 }
