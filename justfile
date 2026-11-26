@@ -8,26 +8,21 @@ link *args:
     bunx skills add ./skills --global --agent claude-code {{ args }}
 
 # Format files
-fmt: _fmt-oxfmt _fmt-just
+fmt:
+    bunx oxfmt
+    just --fmt
 
 # Check formatting and skills, then run the script tests
-check: (_fmt-oxfmt "--check") (_fmt-just "--check") validate test
-
-# Validate skill metadata, references, and Markdown links
-validate:
-    bun scripts/validate-skills.ts
+check: _check-format _validate-skills test
 
 # Run the script tests
-test: _test-ts _test-py
-
-_fmt-oxfmt *args:
-    bunx oxfmt {{ args }}
-
-_fmt-just *args:
-    just --fmt {{ args }}
-
-_test-ts:
+test:
     bun test scripts
-
-_test-py:
     uv run python -m unittest discover --start-directory scripts --quiet
+
+_check-format:
+    bunx oxfmt --check
+    just --fmt --check
+
+_validate-skills:
+    bun scripts/validate-skills.ts
