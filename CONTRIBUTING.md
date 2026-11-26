@@ -1,6 +1,6 @@
 # Contributing
 
-Run `just check` before committing. It checks formatting, validates skill metadata and Markdown links, and runs the script tests.
+Run `just check` before committing. It requires [just](https://just.systems/), [Bun](https://bun.sh/), and [uv](https://docs.astral.sh/uv/). It checks formatting, validates skill metadata and Markdown links, and runs the script tests.
 
 ## Instructions
 

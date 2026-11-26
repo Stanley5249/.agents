@@ -28,9 +28,13 @@ Connect each agent's global instruction file to `AGENTS.md`:
 
 ### Skills
 
-Codex and Pi read `~/.agents/skills` directly, so the skills work there without a link. Claude Code reads `~/.claude/skills`, so run `just link` to link the skills there. Requires [just](https://just.systems/) and [Bun](https://bun.sh/).
+Codex and Pi read `~/.agents/skills` directly. To link the skills for Claude Code, run this command from the repository root with [Bun](https://bun.sh/):
 
-Agents pass explicit skill names and `--yes` to `just link`. For third-party skills, use [Vercel Skills](https://github.com/vercel-labs/skills) non-interactively with explicit skills, target agents, and scope.
+```sh
+bunx skills add ./skills --global --agent claude-code
+```
+
+Agents add `--skill <name>` for each selected skill and `--yes`. For third-party skills, use [Vercel Skills](https://github.com/vercel-labs/skills) non-interactively and specify the skills, target agents, and scope.
 
 Preview broken Claude skill links with `bun scripts/clean-skill-links.ts`. Add `--apply` to remove them.
 

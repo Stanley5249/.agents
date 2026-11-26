@@ -3,10 +3,6 @@ set default-list
 [windows]
 set shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
-# Link local skills for Claude Code; Codex and Pi read skills/ directly
-link *args:
-    bunx skills add ./skills --global --agent claude-code {{ args }}
-
 # Format files
 fmt:
     bunx oxfmt
