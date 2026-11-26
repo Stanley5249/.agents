@@ -34,8 +34,6 @@ ci = { features = ["tools"], no-default-feature = true }
 
 In `pixi.toml`, drop the `tool.pixi.` prefix.
 
-## Lint, format, and justfile
+## Running commands
 
-Use the wrapped language's tools, but run them with `pixi run -e <environment>` from justfile recipes instead of pixi tasks. Name the environment in every call, because inside an activated environment a bare `pixi run` uses that one.
-
-Export `PIXI_LOCKED := "true"` in the justfile, so every `pixi run` fails on a stale `pixi.lock` instead of re-solving. Add a `lock-check` recipe that runs `pixi lock --check --dry-run` and include it in `ci`.
+Use the wrapped language's tools. Define dev tasks as justfile recipes instead of pixi tasks. Run tools and project commands with `pixi run -e <environment>`. Name the environment so an already active environment does not change the command.

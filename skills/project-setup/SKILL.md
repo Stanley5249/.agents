@@ -24,7 +24,7 @@ Read the reference for each tool you touch, and the `rust`, `python`, or `javasc
 
 ## CI
 
-Call the tools directly instead of through the justfile, so a broken recipe and a broken check fail separately, and run the same checks as the local gate. Run independent checks as parallel jobs.
+Run the same checks locally and in CI. Use the tools directly or call conventional dev recipes, whichever makes CI easier to read. Run other project CLIs and scripts through their normal launcher. Run independent checks as parallel jobs.
 
 ## Migration
 

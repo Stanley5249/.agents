@@ -48,4 +48,4 @@ preset = "strict"
 
 ## Justfile
 
-Run every tool through `uv run --locked`, so a stale lockfile fails instead of being updated, and `ci` needs no separate `lock-check` recipe. Typical mappings are `fmt` and the format step of `check` to one `_fmt-ruff` helper over `ruff format`, `lint` to `ruff check`, `typecheck` to `pyrefly check`, and `test` to `pytest`.
+Run every tool through `uv run`. Typical mappings are `fmt` to `ruff format`, the format step of `check` to `ruff format --check`, `lint` to `ruff check`, `typecheck` to `pyrefly check`, and `test` to `pytest`.

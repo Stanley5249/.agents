@@ -71,15 +71,12 @@ When checking code during development, prefer `cargo clippy` to `cargo check`. A
 
 - `fmt`: `cargo fmt --all`
 - Format step of `check`: `cargo fmt --all --check`
-- `typecheck`: `cargo check --locked --workspace --all-targets`
-- `lint`: `cargo clippy --locked --workspace --all-targets -- -D warnings`
-- `test`: `cargo test --locked --workspace`
+- `typecheck`: `cargo check --workspace --all-targets`
+- `lint`: `cargo clippy --workspace --all-targets -- -D warnings`
+- `test`: `cargo test --workspace`
 - Docs check: `cargo doc --workspace` with `RUSTDOCFLAGS=-D warnings`
 
-Have `check` and `ci` run the applicable recipes that leave source files unchanged. Add `build` or `install` only when the workflow needs those recipes.
-
-- The commands above use `--locked` to catch lockfiles that need updating, so no separate `lock-check` recipe is needed.
-- Do not add `--all-targets` to `cargo test` without a separate doctest command, because the flag skips doctests. Use `cargo test --locked --workspace --doc` to run doctests separately.
+Do not add `--all-targets` to `cargo test` without a separate doctest command, because the flag skips doctests. Use `cargo test --workspace --doc` to run doctests separately.
 
 ## Tools
 

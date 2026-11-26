@@ -15,7 +15,7 @@ Use Bun as the runtime and package manager. Ask before adding or using `node`. T
   bun.lock merge=binary linguist-language=JSON linguist-generated=true -diff
   ```
 
-- Keep `package.json` to `dependencies` and `devDependencies` when a justfile provides the command surface.
+- Don't duplicate justfile dev recipes in `package.json`.
 
 ## Lint and type checking
 
@@ -26,6 +26,4 @@ Use Bun as the runtime and package manager. Ask before adding or using `node`. T
 
 ## Justfile
 
-Put commands in justfile recipes that invoke local executables, and run `devDependencies` tools with `bun run <tool>`. Map `test` to `bun test`. `typecheck`, `lint`, `dev`, and `build` depend on the frontend tooling in use. Add `install` only when a dedicated `bun install` entry point is useful to the workflow.
-
-Add a `lock-check` recipe that runs `bun install --frozen-lockfile` and include it in `ci`.
+Run tools from `devDependencies` with `bun run <tool>`. Use `bun test` in the `test` recipe.
