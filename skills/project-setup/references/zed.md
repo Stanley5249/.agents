@@ -11,7 +11,8 @@
 ## Formatting with oxfmt
 
 - With `"formatter": "auto"`, Zed uses bundled Prettier when allowed, or the first language server that can format the file otherwise.
-- Disable bundled Prettier and select `oxfmt` in each project language block so the editor uses `.oxfmtrc.json`. Keep only the languages the project contains:
+- Disable bundled Prettier and select `oxfmt` in each language block you add. Zed then uses `.oxfmtrc.json`.
+- Always include `languages.JSONC` because Zed treats `.zed/settings.json` as JSONC by default. Add the other language blocks as needed:
 
   ```json
   {
