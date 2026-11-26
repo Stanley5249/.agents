@@ -21,19 +21,11 @@ beforeEach(() => {
   mkdirSync(skills);
   mkdirSync(join(root, "healthy-target"));
   mkdirSync(join(root, "deleted-target"));
-  symlinkSync(
-    join(root, "healthy-target"),
-    join(skills, "healthy"),
-    "junction",
-  );
+  symlinkSync(join(root, "healthy-target"), join(skills, "healthy"), "junction");
   symlinkSync(join(root, "deleted-target"), join(skills, "broken"), "junction");
   rmSync(join(root, "deleted-target"), { recursive: true });
   mkdirSync(join(skills, "ordinary"));
-  symlinkSync(
-    join(root, "missing"),
-    join(skills, "ordinary", "nested"),
-    "junction",
-  );
+  symlinkSync(join(root, "missing"), join(skills, "ordinary", "nested"), "junction");
   writeFileSync(join(skills, "file"), "keep");
 });
 
@@ -50,23 +42,16 @@ test("cleanup preserves healthy links, ordinary entries, and nested links", () =
   expect(existsSync(join(root, "healthy-target"))).toBe(true);
   expect(lstatSync(join(skills, "healthy")).isSymbolicLink()).toBe(true);
   expect(lstatSync(join(skills, "ordinary")).isDirectory()).toBe(true);
-  expect(lstatSync(join(skills, "ordinary", "nested")).isSymbolicLink()).toBe(
-    true,
-  );
+  expect(lstatSync(join(skills, "ordinary", "nested")).isSymbolicLink()).toBe(true);
   expect(existsSync(join(skills, "file"))).toBe(true);
   expect(cleanSkillLinks(skills)).toEqual([]);
 });
 
 test("CLI previews by default and requires --apply to delete", () => {
   const run = (...args: string[]) =>
-    Bun.spawnSync(
-      [
-        process.execPath,
-        join(import.meta.dir, "clean-skill-links.ts"),
-        ...args,
-      ],
-      { env: { ...process.env, CLAUDE_CONFIG_DIR: root } },
-    );
+    Bun.spawnSync([process.execPath, join(import.meta.dir, "clean-skill-links.ts"), ...args], {
+      env: { ...process.env, CLAUDE_CONFIG_DIR: root },
+    });
 
   const preview = run();
   expect(preview.exitCode).toBe(0);

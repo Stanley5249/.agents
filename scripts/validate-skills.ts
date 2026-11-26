@@ -40,12 +40,9 @@ function validateSkill(dir: string, name: string): string[] {
   const manual = fields.get("disable-model-invocation") === "true";
   const yaml = join(dir, "agents", "openai.yaml");
   const codexManual =
-    existsSync(yaml) &&
-    /allow_implicit_invocation:\s*false/.test(readFileSync(yaml, "utf8"));
+    existsSync(yaml) && /allow_implicit_invocation:\s*false/.test(readFileSync(yaml, "utf8"));
   if (manual !== codexManual) {
-    errors.push(
-      `${name}: disable-model-invocation and agents/openai.yaml disagree`,
-    );
+    errors.push(`${name}: disable-model-invocation and agents/openai.yaml disagree`);
   }
 
   for (const [reference] of text.matchAll(/references\/[\w.-]+\.md/g)) {

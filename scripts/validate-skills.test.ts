@@ -40,10 +40,7 @@ test("accepts implicit and consistent manual skills", () => {
 });
 
 test("reports a manual setting missing for Codex", () => {
-  skill(
-    "manual",
-    "name: manual\ndescription: Manual.\ndisable-model-invocation: true",
-  );
+  skill("manual", "name: manual\ndescription: Manual.\ndisable-model-invocation: true");
   expect(validate(root)).toEqual([
     "manual: disable-model-invocation and agents/openai.yaml disagree",
   ]);
