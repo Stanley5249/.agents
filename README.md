@@ -8,12 +8,20 @@ Clone this repository anywhere, then run these commands from the clone with [uv]
 
 ```sh
 uv run scripts/link.py
-bunx skills add ./skills --global --agent claude-code codex pi --skill '*' --yes
+bunx skills add ./skills --global --agent claude-code codex pi
 ```
 
 `scripts/link.py` links `~/.agents/AGENTS.md` to [`global/AGENTS.md`](global/AGENTS.md), and adds the line `@~/.agents/AGENTS.md` to `~/.claude/CLAUDE.md` for Claude Code. It reports an existing file that is not the expected link and leaves it alone.
 
-[Vercel Skills](https://github.com/vercel-labs/skills) copies each skill into `~/.agents/skills`, where Codex and Pi read it, and links it for Claude Code. Naming Codex or Pi matters, because with Claude Code alone the CLI copies into `~/.claude/skills` instead. Run the same command again after editing a skill. Other skills can live there too, such as `bunx skills add <source> --global --agent claude-code codex pi --skill <name> --yes`.
+[Vercel Skills](https://github.com/vercel-labs/skills) asks which skills this machine needs, because some only fit one platform, such as `browser` and `ffmpeg-qsv` on Windows. It copies each chosen skill into `~/.agents/skills`, where Codex and Pi read it, and links it for Claude Code. Naming Codex or Pi matters, because with Claude Code alone the CLI copies into `~/.claude/skills` instead.
+
+Installed skills are copies, so reinstall a skill after editing it:
+
+```sh
+bunx skills add ./skills --global --agent claude-code codex pi --skill <name> --yes
+```
+
+`bunx skills list --global` shows what this machine has, and `bunx skills remove --global --skill <name>` removes a skill. Skills from other sources can live in `~/.agents/skills` too.
 
 ## Contributing
 
