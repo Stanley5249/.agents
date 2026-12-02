@@ -4,39 +4,22 @@ Shared instructions and skills for Claude Code, Codex, and Pi.
 
 ## Installation
 
-Clone this repository from the home directory, so it lands at `~/.agents`:
+Clone this repository anywhere, then run the install script with [uv](https://docs.astral.sh/uv/) and [Bun](https://bun.sh/) available:
 
 ```sh
-git clone https://github.com/Stanley5249/.agents.git
+git clone https://github.com/Stanley5249/agents.git
+uv run agents/scripts/install.py
 ```
 
-## Contents
-
-- [`AGENTS.md`](AGENTS.md): global instructions that every agent loads in every session.
-- [`skills/`](skills/): skills with a `SKILL.md` entry point and optional supporting files. Language and project-setup conventions live here and load when their description matches the task.
-- [`scripts/`](scripts/): `sysinfo.py` for machine facts, and helpers for skill links and validation.
-
-## Usage
-
-### Instructions
-
-Connect each agent's global instruction file to `AGENTS.md`:
+The script links `~/.agents/AGENTS.md` to [`global/AGENTS.md`](global/AGENTS.md), and points Claude Code, Codex, and Pi at it:
 
 - Claude Code: `~/.claude/CLAUDE.md` holds the line `@~/.agents/AGENTS.md`.
-- Codex: symlink `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`.
-- Pi: symlink `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md`.
+- Codex: `~/.codex/AGENTS.md` links to `~/.agents/AGENTS.md`.
+- Pi: `~/.pi/agent/AGENTS.md` links to `~/.agents/AGENTS.md`.
 
-### Skills
+It then installs [`skills/`](skills/) with `bunx skills add`, which copies each skill into `~/.agents/skills` and links it for Claude Code. Run the script again after editing a skill. It leaves an existing file that is not the expected link alone and reports it.
 
-Codex and Pi read `~/.agents/skills` directly. To link the skills for Claude Code, run this command from the repository root with [Bun](https://bun.sh/):
-
-```sh
-bunx skills add ./skills --global --agent claude-code
-```
-
-Agents add `--skill <name>` for each selected skill and `--yes`. For third-party skills, use [Vercel Skills](https://github.com/vercel-labs/skills) non-interactively and specify the skills, target agents, and scope.
-
-Preview broken Claude skill links with `bun scripts/clean-skill-links.ts`. Add `--apply` to remove them.
+Other skills can live in `~/.agents/skills` too. Install them with [Vercel Skills](https://github.com/vercel-labs/skills), such as `bunx skills add <source> --global --agent claude-code --skill <name> --yes`.
 
 ## Contributing
 
