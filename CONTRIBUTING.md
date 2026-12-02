@@ -4,10 +4,9 @@ Run `just check` before committing. It requires [just](https://just.systems/), [
 
 ## Instructions
 
-- `AGENTS.md` loads in every session of every agent, so keep only what applies to most tasks and what an agent cannot infer or would otherwise rediscover. Put topic knowledge in a skill whose description says when to use it.
+- `global/AGENTS.md` loads in every session of every agent, so keep only what applies to most tasks and what an agent cannot infer or would otherwise rediscover. Put topic knowledge in a skill whose description says when to use it.
 - Delete a line a current model already follows by default, rather than moving it elsewhere. Keep the reason next to a rule that stays.
 - Prefer a check in `just check`, a formatter, or harness configuration over an instruction for a rule that needs no exceptions.
-- Verify each review finding before editing, because small reviewers such as Haiku invent numeric thresholds, flag deliberate judgment words such as "non-trivial", and ask to restore deleted defaults.
 
 ## Skills
 
