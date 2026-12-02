@@ -1,1 +1,2 @@
 * text=auto eol=lf
+uv.lock merge=binary linguist-language=TOML linguist-generated=true -diff

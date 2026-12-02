@@ -1,6 +1,6 @@
 # Contributing
 
-Run `just check` before committing. It requires [just](https://just.systems/), [Bun](https://bun.sh/), and [uv](https://docs.astral.sh/uv/). It checks formatting, validates skill metadata and Markdown links, and runs the script tests.
+Run `just check` before committing. It requires [just](https://just.systems/), [Bun](https://bun.sh/) for oxfmt, and [uv](https://docs.astral.sh/uv/). It checks formatting, validates skill metadata and Markdown links, and runs the script tests.
 
 ## Instructions
 
@@ -11,7 +11,7 @@ Run `just check` before committing. It requires [just](https://just.systems/), [
 ## Skills
 
 - A skill references its own files by relative path, and other skills by name.
-- For a manual-only skill, set `disable-model-invocation: true` in `SKILL.md` for Claude Code and Pi, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. `scripts/validate-skills.ts` checks that both agree.
+- For a manual-only skill, set `disable-model-invocation: true` in `SKILL.md` for Claude Code and Pi, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. `scripts/validate_skills.py` checks that both agree.
 - The `sysinfo` skill holds only facts that take several platform-specific commands to collect. A fact one shell command answers, such as a tool version, stays out.
 
 ## Commit conventions

@@ -6,19 +6,24 @@ set shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 # Format files
 fmt:
     bunx oxfmt
+    uv run --locked ruff format
     just --fmt
 
-# Check formatting and skills, then run the script tests
-check: _check-format _validate-skills test
+# Check formatting, lint, types, and skills, then run the tests
+check: _check-format _lint _validate-skills test
 
-# Run the script tests
+# Run the tests
 test:
-    bun test scripts
-    uv run python -m unittest discover --start-directory scripts --quiet
+    uv run --locked pytest --quiet
 
 _check-format:
     bunx oxfmt --check
+    uv run --locked ruff format --check
     just --fmt --check
 
+_lint:
+    uv run --locked ruff check
+    uv run --locked pyrefly check
+
 _validate-skills:
-    bun scripts/validate-skills.ts
+    uv run --locked scripts/validate_skills.py

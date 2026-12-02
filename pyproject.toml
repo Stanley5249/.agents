@@ -1,0 +1,42 @@
+[project]
+name = "agents"
+version = "0.0.0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+  "pyrefly>=1.5.1",
+  "pytest>=9.2.0",
+  "pyyaml>=6.0.4",
+  "ruff>=0.17.6",
+  "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest]
+testpaths = ["scripts", "skills"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # conflicts with the formatter
+  "CPY001", # the repository LICENSE covers every file
+  "D1", # small scripts document their module, not each function
+  "INP001", # loose scripts, not packages
+  "S603", # commands are fixed argument lists
+  "T201", # CLIs print their results
+]
+[tool.ruff.lint.per-file-ignores]
+"sysinfo.py" = ["PLC0415"] # Windows-only modules import where used
+"test_*.py" = ["S101"]
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.format]
+line-ending = "lf"
+
+[tool.pyrefly]
+preset = "strict"
+search-path = ["scripts", "skills/sysinfo/scripts"]

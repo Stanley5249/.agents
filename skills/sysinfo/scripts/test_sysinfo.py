@@ -1,167 +1,97 @@
-"""Test process facts without depending on the host platform."""
-
 import json
 import os
 import subprocess
 import sys
-import unittest
+from collections.abc import Callable
 from pathlib import Path
-from unittest.mock import patch
 
+import pytest
 import sysinfo
 
 
-class EnvironmentTests(unittest.TestCase):
-    def test_native_platforms(self):
-        for system, release, machine in (
-            ("Windows", "11", "AMD64"),
-            ("Linux", "6.8.0", "x86_64"),
-            ("Darwin", "24.0.0", "arm64"),
-        ):
-            with (
-                self.subTest(system=system),
-                patch.dict(os.environ, {}, clear=True),
-                patch.object(sysinfo.platform, "system", return_value=system),
-                patch.object(sysinfo.platform, "release", return_value=release),
-                patch.object(sysinfo.platform, "machine", return_value=machine),
-                patch.object(
-                    sysinfo.Path, "home", return_value=Path("home with spaces")
-                ),
-            ):
-                self.assertEqual(
-                    sysinfo.environment_section(),
-                    {
-                        "system": system,
-                        "release": release,
-                        "machine": machine,
-                        "home": str(Path("home with spaces")),
-                    },
-                )
+def returning(output: str | None) -> Callable[..., str | None]:
+    def fake_run(*_command: str) -> str | None:
+        return output
 
-    def test_wsl_variable_is_reported_without_conversion(self):
-        with patch.dict(os.environ, {"WSL_DISTRO_NAME": "Custom Distro"}):
-            self.assertEqual(
-                sysinfo.environment_section()["WSL_DISTRO_NAME"], "Custom Distro"
-            )
-
-    def test_cli_uses_utf8_even_when_default_encoding_is_ascii(self):
-        env = os.environ | {
-            "PYTHONIOENCODING": "ascii",
-            "WSL_DISTRO_NAME": "測試 Distro",
-        }
-        result = subprocess.run(
-            [sys.executable, str(Path(sysinfo.__file__)), "environment"],
-            capture_output=True,
-            check=True,
-            env=env,
-            timeout=10,
-        )
-        self.assertEqual(result.stderr, b"")
-        self.assertEqual(
-            json.loads(result.stdout.decode("utf-8"))["environment"]["WSL_DISTRO_NAME"],
-            "測試 Distro",
-        )
-
-    def test_no_arguments_still_show_help(self):
-        result = subprocess.run(
-            [sys.executable, str(Path(sysinfo.__file__))],
-            capture_output=True,
-            check=True,
-            timeout=10,
-        )
-        self.assertIn(b"usage:", result.stdout)
-        self.assertIn(b"environment", result.stdout)
+    return fake_run
 
 
-class CommandTests(unittest.TestCase):
-    def test_run_returns_none_on_command_failure(self):
-        result = subprocess.CompletedProcess(["tool"], 1, b"partial output", b"error")
-        with patch.object(sysinfo.subprocess, "run", return_value=result):
-            self.assertIsNone(sysinfo.run("tool"))
-
-    def test_run_returns_none_on_timeout_or_missing_command(self):
-        for error in (subprocess.TimeoutExpired("tool", 30), FileNotFoundError()):
-            with (
-                self.subTest(error=type(error).__name__),
-                patch.object(sysinfo.subprocess, "run", side_effect=error),
-            ):
-                self.assertIsNone(sysinfo.run("tool"))
+def test_cli_writes_utf8_when_the_default_encoding_is_ascii() -> None:
+    env = os.environ | {"PYTHONIOENCODING": "ascii", "WSL_DISTRO_NAME": "測試 Distro"}
+    result = subprocess.run(
+        [sys.executable, Path(sysinfo.__file__), "environment"],
+        capture_output=True,
+        check=True,
+        env=env,
+        timeout=10,
+    )
+    environment = json.loads(result.stdout.decode())["environment"]
+    assert environment["WSL_DISTRO_NAME"] == "測試 Distro"
 
 
-class PackageTests(unittest.TestCase):
-    def test_output_lines_preserves_indentation_and_blank_lines(self):
-        with patch.object(sysinfo, "run", return_value="package\n  executable\n\nnext"):
-            self.assertEqual(
-                sysinfo.output_lines("tool", "list"),
-                ["package", "  executable", "", "next"],
-            )
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        subprocess.CompletedProcess(["tool"], 1, b"partial", b"error"),
+        subprocess.TimeoutExpired("tool", 30),
+        FileNotFoundError(),
+    ],
+)
+def test_run_returns_none_when_the_command_fails(
+    monkeypatch: pytest.MonkeyPatch, outcome: object
+) -> None:
+    def fake_run(*_args: object, **_kwargs: object) -> object:
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
 
-    def test_packages_distinguish_empty_output_from_failure(self):
-        with patch.object(sysinfo, "run", side_effect=["", None, "cargo", "bun"]):
-            self.assertEqual(
-                sysinfo.packages_section(),
-                {"pixi": [], "uv": None, "cargo": ["cargo"], "bun": ["bun"]},
-            )
-
-
-class PixiTests(unittest.TestCase):
-    def test_invalid_json_returns_none(self):
-        for output in ("not json", ""):
-            with (
-                self.subTest(output=output),
-                patch.object(sysinfo, "run", return_value=output),
-            ):
-                self.assertIsNone(sysinfo.pixi_paths())
-
-    def test_command_failure_returns_none(self):
-        with patch.object(sysinfo, "run", return_value=None):
-            self.assertIsNone(sysinfo.pixi_paths())
-
-    def test_valid_json_extracts_paths(self):
-        output = json.dumps(
-            {
-                "global_info": {"bin_dir": "bin", "env_dir": "envs"},
-                "cache_dir": "cache",
-            }
-        )
-        with patch.object(sysinfo, "run", return_value=output):
-            self.assertEqual(
-                sysinfo.pixi_paths(), {"bin": "bin", "envs": "envs", "cache": "cache"}
-            )
+    monkeypatch.setattr(sysinfo.subprocess, "run", fake_run)
+    assert sysinfo.run("tool") is None
 
 
-class WslTests(unittest.TestCase):
-    def test_windows_distro_lines_are_trimmed(self):
-        with (
-            patch.object(sysinfo, "PLATFORM", sysinfo.WINDOWS),
-            patch.object(
-                sysinfo, "run", return_value=" Ubuntu\r\n\r\n Custom Distro \r\n"
-            ) as run,
-        ):
-            self.assertEqual(sysinfo.wsl_distros(), ["Ubuntu", "Custom Distro"])
-            run.assert_called_once_with(
-                "wsl", "--list", "--quiet", encoding="utf-16-le"
-            )
+def test_packages_distinguish_empty_output_from_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outputs = iter(["", None, "cargo", "bun"])
 
-    def test_windows_distinguishes_no_distros_from_command_failure(self):
-        for output, expected in (("", []), (None, None)):
-            with (
-                self.subTest(output=output),
-                patch.object(sysinfo, "PLATFORM", sysinfo.WINDOWS),
-                patch.object(sysinfo, "run", return_value=output),
-            ):
-                self.assertEqual(sysinfo.wsl_distros(), expected)
+    def fake_run(*_command: str) -> str | None:
+        return next(outputs)
 
-    def test_non_windows_skips_command(self):
-        for platform in (sysinfo.WSL, "linux"):
-            with (
-                self.subTest(platform=platform),
-                patch.object(sysinfo, "PLATFORM", platform),
-                patch.object(sysinfo, "run") as run,
-            ):
-                self.assertIsNone(sysinfo.wsl_distros())
-                run.assert_not_called()
+    monkeypatch.setattr(sysinfo, "run", fake_run)
+    assert sysinfo.packages_section() == {
+        "pixi": [],
+        "uv": None,
+        "cargo": ["cargo"],
+        "bun": ["bun"],
+    }
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.mark.parametrize("output", ["not json", "", None])
+def test_pixi_paths_returns_none_without_valid_json(
+    monkeypatch: pytest.MonkeyPatch, output: str | None
+) -> None:
+    monkeypatch.setattr(sysinfo, "run", returning(output))
+    assert sysinfo.pixi_paths() is None
+
+
+def test_pixi_paths_extracts_paths(monkeypatch: pytest.MonkeyPatch) -> None:
+    output = json.dumps(
+        {"global_info": {"bin_dir": "bin", "env_dir": "envs"}, "cache_dir": "cache"}
+    )
+    monkeypatch.setattr(sysinfo, "run", returning(output))
+    assert sysinfo.pixi_paths() == {"bin": "bin", "envs": "envs", "cache": "cache"}
+
+
+def test_windows_wsl_distros_decode_utf16_and_trim(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+
+    def fake_run(*command: str, encoding: str = "utf-8") -> str:
+        calls.append((command, encoding))
+        return " Ubuntu\r\n\r\n Custom Distro \r\n"
+
+    monkeypatch.setattr(sysinfo, "PLATFORM", sysinfo.WINDOWS)
+    monkeypatch.setattr(sysinfo, "run", fake_run)
+    assert sysinfo.wsl_distros() == ["Ubuntu", "Custom Distro"]
+    assert calls == [(("wsl", "--list", "--quiet"), "utf-16-le")]

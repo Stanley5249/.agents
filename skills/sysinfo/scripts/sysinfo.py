@@ -9,6 +9,7 @@ them in Git Bash or across Windows and WSL.
 """
 
 import argparse
+import io
 import json
 import os
 import platform
@@ -19,6 +20,7 @@ import sys
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 WINDOWS = "windows"
 WSL = "wsl"
@@ -35,6 +37,8 @@ def detect_platform() -> str:
 PLATFORM = detect_platform()
 HOME = Path.home()
 GIB = 1024**3
+
+type Facts = dict[str, Any]
 
 # Display adapters. Reading the registry avoids a PowerShell CIM query,
 # which takes about a second to start.
@@ -79,7 +83,7 @@ def registry_value(key: str, name: str) -> object | None:
 # environment
 
 
-def environment_section() -> dict:
+def environment_section() -> Facts:
     info = {
         "system": platform.system(),
         "release": platform.release(),
@@ -137,10 +141,12 @@ def memory_bytes() -> int | None:
         if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
             return None
         return status.total_physical
-    try:
-        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-    except (ValueError, OSError):
-        return None
+    if sys.platform != "win32":
+        try:
+            return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        except (ValueError, OSError):
+            pass
+    return None
 
 
 def gpus() -> list[str] | None:
@@ -185,7 +191,7 @@ def wsl_distros() -> list[str] | None:
     return [line.strip() for line in output.splitlines() if line.strip()]
 
 
-def machine_section() -> dict:
+def machine_section() -> Facts:
     memory = memory_bytes()
     info = {
         "platform": PLATFORM,
@@ -206,7 +212,7 @@ def machine_section() -> dict:
 # paths
 
 
-def uv_paths() -> dict | None:
+def uv_paths() -> Facts | None:
     if shutil.which("uv") is None:
         return None
     return {
@@ -217,7 +223,7 @@ def uv_paths() -> dict | None:
     }
 
 
-def pixi_paths() -> dict | None:
+def pixi_paths() -> Facts | None:
     output = run("pixi", "info", "--json")
     if output is None:
         return None
@@ -233,7 +239,7 @@ def pixi_paths() -> dict | None:
     }
 
 
-def cargo_paths() -> dict | None:
+def cargo_paths() -> Facts | None:
     if shutil.which("cargo") is None:
         return None
     home = env_path("CARGO_HOME", HOME / ".cargo")
@@ -247,7 +253,7 @@ def cargo_paths() -> dict | None:
     }
 
 
-def bun_paths() -> dict | None:
+def bun_paths() -> Facts | None:
     if shutil.which("bun") is None:
         return None
     home = env_path("BUN_INSTALL", HOME / ".bun")
@@ -258,7 +264,7 @@ def bun_paths() -> dict | None:
     }
 
 
-def paths_section() -> dict:
+def paths_section() -> Facts:
     return {
         "uv": uv_paths(),
         "pixi": pixi_paths(),
@@ -275,7 +281,7 @@ def output_lines(*command: str) -> list[str] | None:
     return None if output is None else output.splitlines()
 
 
-def packages_section() -> dict:
+def packages_section() -> Facts:
     # The list formats differ per tool, so the raw lines are the data.
     return {
         "pixi": output_lines("pixi", "global", "list"),
@@ -298,7 +304,7 @@ def filesystem(root: str) -> str | None:
     return name.value if ok else None
 
 
-def volume(path: str) -> dict | None:
+def volume(path: str) -> Facts | None:
     try:
         total, _, free = shutil.disk_usage(path)
     except OSError:
@@ -306,13 +312,14 @@ def volume(path: str) -> dict | None:
     return {"path": path, "total_gib": gib(total), "free_gib": gib(free)}
 
 
-def disk_section() -> dict:
+def disk_section() -> Facts:
     if PLATFORM == WINDOWS:
-        volumes = []
-        for root in os.listdrives():
-            if info := volume(root):
-                # A Dev Drive is ReFS, but not every ReFS volume is a Dev Drive.
-                volumes.append(info | {"filesystem": filesystem(root)})
+        # A Dev Drive is ReFS, but not every ReFS volume is a Dev Drive.
+        volumes = [
+            info | {"filesystem": filesystem(root)}
+            for root in os.listdrives()
+            if (info := volume(root))
+        ]
         key = r"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
         developer_mode = registry_value(key, "AllowDevelopmentWithoutDevLicense") == 1
         # Without Developer Mode, symbolic links need an elevated shell.
@@ -321,7 +328,7 @@ def disk_section() -> dict:
     paths = [str(HOME)]
     if PLATFORM == WSL:
         paths += sorted(str(p) for p in Path("/mnt").glob("[a-z]"))
-    info: dict = {"volumes": [v for v in map(volume, paths) if v]}
+    info: Facts = {"volumes": [v for v in map(volume, paths) if v]}
     if PLATFORM == WSL:
         info["note"] = (
             "The Linux disk is virtual and reports its maximum size."
@@ -330,7 +337,7 @@ def disk_section() -> dict:
     return info
 
 
-SECTIONS: dict[str, tuple[Callable[[], dict], str]] = {
+SECTIONS: dict[str, tuple[Callable[[], Facts], str]] = {
     "environment": (
         environment_section,
         "process OS, kernel release, architecture, home, and WSL distro when present",
@@ -348,9 +355,16 @@ SECTIONS: dict[str, tuple[Callable[[], dict], str]] = {
 }
 
 
+def collect(name: str) -> Facts:
+    return SECTIONS[name][0]()
+
+
 def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    sections = "\n".join(f"  {name:<13}{help}" for name, (_, help) in SECTIONS.items())
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
+    sections = "\n".join(
+        f"  {name:<13}{summary}" for name, (_, summary) in SECTIONS.items()
+    )
     parser = argparse.ArgumentParser(
         prog="sysinfo.py",
         description=__doc__,
@@ -376,7 +390,7 @@ def main() -> None:
             f"unknown section {', '.join(unknown)}, choose from {', '.join(SECTIONS)}"
         )
     with ThreadPoolExecutor() as pool:
-        results = pool.map(lambda name: SECTIONS[name][0](), names)
+        results = pool.map(collect, names)
         print(
             json.dumps(
                 dict(zip(names, results, strict=True)), ensure_ascii=False, indent=2
