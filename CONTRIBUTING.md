@@ -12,10 +12,7 @@ Run `just check` before committing. It requires [just](https://just.systems/), [
 
 - A skill references its own files by relative path, and other skills by name.
 - For a manual-only skill, set `disable-model-invocation: true` in `SKILL.md` for Claude Code and Pi, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. `scripts/validate-skills.ts` checks that both agree.
-
-## Scripts
-
-`scripts/sysinfo.py` holds only facts that take several platform-specific commands to collect. A fact one shell command answers, such as a tool version, stays out.
+- The `sysinfo` skill holds only facts that take several platform-specific commands to collect. A fact one shell command answers, such as a tool version, stays out.
 
 ## Commit conventions
 

@@ -37,7 +37,6 @@ I am Stanley, a CSIE master's student from Taiwan whose first language is Tradit
 
 ## Tools
 
-- For a machine fact that takes several commands, such as installer paths, global packages, or Dev Drives, see `uv run "$HOME/.agents/scripts/sysinfo.py" --help`.
 - Use Python with `uv run python` or `uvx`.
 - Use JavaScript with `bun` or `bunx`.
 - For a global tool, prefer `pixi global`, `uv tool`, `bun install -g`, or `cargo binstall`, and use `winget` or `apt` only when none of them can.
