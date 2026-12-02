@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from install import link
+from link import link
 
 
 def test_link_creates_then_keeps_the_link(tmp_path: Path) -> None:

@@ -4,22 +4,16 @@ Shared instructions and skills for Claude Code, Codex, and Pi.
 
 ## Installation
 
-Clone this repository anywhere, then run the install script with [uv](https://docs.astral.sh/uv/) and [Bun](https://bun.sh/) available:
+Clone this repository anywhere, then run these commands from the clone with [uv](https://docs.astral.sh/uv/) and [Bun](https://bun.sh/):
 
 ```sh
-git clone https://github.com/Stanley5249/agents.git
-uv run agents/scripts/install.py
+uv run scripts/link.py
+bunx skills add ./skills --global --agent claude-code --skill '*' --yes
 ```
 
-The script links `~/.agents/AGENTS.md` to [`global/AGENTS.md`](global/AGENTS.md), and points Claude Code, Codex, and Pi at it:
+`scripts/link.py` links `~/.agents/AGENTS.md` to [`global/AGENTS.md`](global/AGENTS.md), and adds the line `@~/.agents/AGENTS.md` to `~/.claude/CLAUDE.md` for Claude Code. It reports an existing file that is not the expected link and leaves it alone.
 
-- Claude Code: `~/.claude/CLAUDE.md` holds the line `@~/.agents/AGENTS.md`.
-- Codex: `~/.codex/AGENTS.md` links to `~/.agents/AGENTS.md`.
-- Pi: `~/.pi/agent/AGENTS.md` links to `~/.agents/AGENTS.md`.
-
-It then installs [`skills/`](skills/) with `bunx skills add`, which copies each skill into `~/.agents/skills` and links it for Claude Code. Run the script again after editing a skill. It leaves an existing file that is not the expected link alone and reports it.
-
-Other skills can live in `~/.agents/skills` too. Install them with [Vercel Skills](https://github.com/vercel-labs/skills), such as `bunx skills add <source> --global --agent claude-code --skill <name> --yes`.
+[Vercel Skills](https://github.com/vercel-labs/skills) copies each skill into `~/.agents/skills`, where Codex and Pi read it, and links it for Claude Code. Run the same command again after editing a skill. Other skills can live there too, such as `bunx skills add <source> --global --agent claude-code --skill <name> --yes`.
 
 ## Contributing
 
