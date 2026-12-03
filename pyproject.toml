@@ -28,9 +28,11 @@ ignore = [
   "S603", # commands are fixed argument lists
   "T201", # CLIs print their results
 ]
+
 [tool.ruff.lint.per-file-ignores]
 "sysinfo.py" = ["PLC0415"] # Windows-only modules import where used
 "test_*.py" = ["S101"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
