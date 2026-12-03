@@ -7,16 +7,16 @@ description: Python project conventions for coding, pyproject, uv, ruff, and pyr
 
 ## Projects
 
-- Look up the latest version before editing a version constraint, or let `uv` edit it.
+- Look up the latest version before editing a version constraint, or let `uv` edit it. The versions below are examples.
 
 ```toml
 [project]
-# Write both bounds: below the next major version, or the next minor one before 1.0.
-dependencies = ["foo>=1.2.3,<2", "bar>=0.17.6,<0.18"]
+# Allow updates below the next major version, or below the next minor one before 1.0.
+dependencies = ["foo>=1.2.3,<2", "bar>=0.4.1,<0.5"]
 
-# Prefer `uv_build` at its latest version.
+# Prefer `uv_build`.
 [build-system]
-requires = ["uv_build>=<latest>,<next minor>"]
+requires = ["uv_build>=0.9.0,<0.10"]
 build-backend = "uv_build"
 
 [dependency-groups]
