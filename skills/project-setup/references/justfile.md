@@ -42,7 +42,8 @@ Add a justfile to most development projects. The package manager runs the tools,
 ## Composition
 
 - Prefer native Just features, such as functions, lists, dependencies, and attributes, over shell commands.
-- Compose recipe steps with dependencies, not nested `just` calls.
+- Don't nest command runners in a recipe. Run project tools, including formatters, linters, and type checkers from a dev group, with the package manager's plain runner, such as `uv run`, `pixi run`, or `bun run`. Use `uvx` or `bunx` only for a tool the project doesn't declare.
+- Compose recipe steps with dependencies, not `just` calls. `just --fmt` is the exception, because it formats the justfile itself.
 - Use mapped dependencies for a fixed list instead of a shell loop.
 - Have scripts call tools directly, not through `just`.
 - Move multi-line shell logic into a standalone CLI or script.
