@@ -11,13 +11,12 @@ description: Python project conventions for coding, pyproject, uv, ruff, and pyr
 
 ```toml
 [project]
-# Bound below the next major version, or the next minor one before 1.0.
-# Write both bounds rather than `~=`, whose upper bound depends on the digits.
+# Write both bounds: below the next major version, or the next minor one before 1.0.
 dependencies = ["foo>=1.2.3,<2", "bar>=0.17.6,<0.18"]
 
-# Prefer `uv_build`.
+# Prefer `uv_build` at its latest version.
 [build-system]
-requires = ["uv_build>=0.13.12,<0.14"]
+requires = ["uv_build>=<latest>,<next minor>"]
 build-backend = "uv_build"
 
 [dependency-groups]
