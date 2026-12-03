@@ -37,7 +37,7 @@ I am Stanley, a CSIE master's student from Taiwan whose first language is Tradit
 
 ## Tools
 
-- Use Python with `uv run python` or `uvx`.
+- Run Python scripts with `uv run --no-project python`, and one-off tools with `uvx`.
 - Use JavaScript with `bun` or `bunx`.
 - For a global tool, prefer `pixi global`, `uv tool`, `bun install -g`, or `cargo binstall`, and use `winget` or `apt` only when none of them can.
 
