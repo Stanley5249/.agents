@@ -5,9 +5,10 @@ description: Scaffold or migrate a repository, or change its tooling, including 
 
 # Project setup
 
+Before adding, changing, or reviewing a `just` recipe, read the [Just repository README](https://github.com/casey/just/blob/master/README.md) and the [justfile guide](references/justfile.md).
+
 Read the reference for each tool you touch, and the `rust`, `python`, or `javascript` skill for each language in the project:
 
-- Any justfile: `references/justfile.md`.
 - oxfmt, or formatting JS, JSON, YAML, or Markdown: `references/oxfmt.md`.
 - pixi, for native or GPU dependencies: `references/pixi.md`.
 - Zed project settings: `references/zed.md`.

@@ -6,7 +6,7 @@ Document scripts and app commands with the launcher they use, such as Bun, uv, o
 
 Use a justfile for shared development tasks. A name like `check` helps contributors find the same task across projects, even if it runs one tool. Add a custom recipe if it runs several steps together or sets up a required environment. Skip the justfile if the project has no shared development tasks.
 
-Keep defaults and validation in the tool's config, the project manifest, or the script so direct calls behave the same as recipes. See the [Just manual](https://just.systems/man/en/) for syntax.
+Keep defaults and validation in the tool's config, the project manifest, or the script so direct calls behave the same as recipes.
 
 ## Setup
 
