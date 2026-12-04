@@ -41,7 +41,7 @@ A connected server proves nothing about the browser, so call `list_pages` first.
 Stop at the first option that works, because each one disturbs the user more:
 
 1. Plain HTTP without a browser. A 403 is often hotlink protection, which a browser `User-Agent` and a same-origin `Referer` usually pass.
-2. `fetch()` through `evaluate_script` in a page that is already open. One script doing N fetches beats N tool calls.
+2. Use `fetch()` through `evaluate_script` in an already-open tab allowed by the rules below. Group related fetches in one script.
 3. One scratch tab from `new_page`, reused with `navigate_page` and closed when done. A new tab always comes to the front, so when the user named their own tab, hand focus back with `select_page` and `bringToFront`.
 
 ## Rules

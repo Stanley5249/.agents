@@ -1,6 +1,6 @@
 # Path and local link
 
-A service that is fast on mobile data but slow on Wi-Fi is not slow at the server. The difference is somewhere in the home path:
+If a service is fast on mobile data but slow on Wi-Fi, compare which endpoint each network reaches. Different networks can use different CDN edges, so the slow edge may be the cause.
 
 ```text
 device -> Wi-Fi link -> router -> home ISP -> transit -> server
@@ -9,7 +9,8 @@ device -> mobile data --------> mobile ISP -> transit -> server
 
 ## Split the home path
 
-- Wired or a phone hotspot on the same PC separates the Wi-Fi link from the home ISP. If the hotspot is fast, the device itself is fine.
+- Compare Ethernet and Wi-Fi on the same PC and router while using the same endpoint. If only Wi-Fi is slow, check the wireless link.
+- Compare a phone hotspot separately. It changes both the wireless link and the ISP route, so a faster hotspot does not isolate either one.
 - Check the Wi-Fi link with `netsh wlan show interfaces`: band, signal, and receive and transmit rates. 2.4 GHz and weak signal cause jitter.
 - Test bufferbloat by pinging the router and an outside host while a large download runs. Latency that jumps under load points at the router queue, and router QoS or SQM fixes it.
 

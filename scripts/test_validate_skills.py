@@ -46,7 +46,7 @@ def test_reports_a_name_mismatch_and_a_missing_description(tmp_path: Path) -> No
     skill(tmp_path, "dir-name", "name: other")
     assert validate(tmp_path) == [
         "dir-name: name must match the directory",
-        "dir-name: missing description",
+        "dir-name: description must be a nonempty string",
     ]
 
 
@@ -60,4 +60,18 @@ def test_reports_missing_references_and_broken_links(tmp_path: Path) -> None:
     assert validate(tmp_path) == [
         "refs: missing references/gone.md",
         "skills/refs/SKILL.md: broken link ../../missing.md",
+    ]
+
+
+def test_rejects_non_string_description_and_quoted_invocation_flag(
+    tmp_path: Path,
+) -> None:
+    skill(
+        tmp_path,
+        "example",
+        'name: example\ndescription: [not, text]\ndisable-model-invocation: "true"',
+    )
+    assert validate(tmp_path) == [
+        "example: description must be a nonempty string",
+        "example: invocation flags must be booleans",
     ]

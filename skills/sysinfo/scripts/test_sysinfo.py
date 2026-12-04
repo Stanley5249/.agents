@@ -95,3 +95,37 @@ def test_windows_wsl_distros_decode_utf16_and_trim(
     monkeypatch.setattr(sysinfo, "run", fake_run)
     assert sysinfo.wsl_distros() == ["Ubuntu", "Custom Distro"]
     assert calls == [(("wsl", "--list", "--quiet"), "utf-16-le")]
+
+
+def test_linux_gpus_match_pci_class_not_device_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    display = "00:02.0 VGA compatible controller [0300]: Intel Graphics [8086:7d67]"
+    accelerator = "01:00.0 3D controller [0302]: Example GPU [0001:0002]"
+    non_display = "80:14.5 Non-VGA unclassified device [0000]: Intel Device [8086:7f2f]"
+
+    def fake_run(*command: str) -> str:
+        assert command == ("lspci", "-nn")
+        return f"{display}\n{accelerator}\n{non_display}"
+
+    monkeypatch.setattr(sysinfo, "PLATFORM", "linux")
+    monkeypatch.setattr(sysinfo, "run", fake_run)
+    assert sysinfo.gpus() == [display, accelerator]
+
+
+def test_bun_paths_ask_bun_for_the_active_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commands: dict[tuple[str, ...], str] = {
+        ("bun", "pm", "bin", "--global"): "/custom/bin",
+        ("bun", "pm", "cache"): "/custom/cache",
+    }
+
+    def fake_run(*command: str) -> str:
+        return commands[command]
+
+    monkeypatch.setattr(sysinfo.shutil, "which", returning("bun"))
+    monkeypatch.setattr(sysinfo, "run", fake_run)
+    paths = sysinfo.bun_paths()
+    assert paths is not None
+    assert paths["cache"] == "/custom/cache"

@@ -182,10 +182,11 @@ def gpus() -> list[str] | None:
             return None
         pattern = re.compile(r"DriverDesc\s+REG_SZ\s+(.+)")
         return [m[1].strip() for m in map(pattern.search, output.splitlines()) if m]
-    output = run("lspci")
+    output = run("lspci", "-nn")
     if output is None:
         return None
-    return [line for line in output.splitlines() if "VGA" in line or "3D" in line]
+    display_class = re.compile(r"^\S+ [^:]* \[03[0-9a-f]{2}\]:")
+    return [line for line in output.splitlines() if display_class.match(line)]
 
 
 def wsl_distros() -> list[str] | None:
@@ -268,7 +269,7 @@ def bun_paths() -> Facts | None:
     return {
         "bin": run("bun", "pm", "bin", "--global"),
         "global_modules": existing(home / "install" / "global" / "node_modules"),
-        "cache": existing(home / "install" / "cache"),
+        "cache": run("bun", "pm", "cache"),
     }
 
 
@@ -337,12 +338,12 @@ def disk_section() -> Facts:
 
     paths = [str(HOME)]
     if PLATFORM == WSL:
-        paths += sorted(str(p) for p in Path("/mnt").glob("[a-z]"))
+        paths += sorted(str(p) for p in Path("/mnt").glob("[a-z]") if p.is_mount())
     info: Facts = {"volumes": [v for v in map(volume, paths) if v]}
     if PLATFORM == WSL:
         info["note"] = (
-            "The Linux disk is virtual and reports its maximum size."
-            " /mnt/<drive> shows the Windows drives behind it."
+            "A virtual Linux disk may report more space than its host drive."
+            " Only the default Windows drive mount paths under /mnt are checked."
         )
     return info
 

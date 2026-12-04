@@ -33,20 +33,23 @@ def validate_skill(directory: Path) -> list[str]:
         errors.append(f"{name}: name must match the directory")
     if not NAME.fullmatch(name) or len(name) > MAX_NAME:
         errors.append(f"{name}: name must be lowercase words joined by hyphens")
-    description = fields.get("description") or ""
-    if not description:
-        errors.append(f"{name}: missing description")
-    if len(description) > MAX_DESCRIPTION:
+    description = fields.get("description", "")
+    if not isinstance(description, str) or not description.strip():
+        errors.append(f"{name}: description must be a nonempty string")
+    elif len(description) > MAX_DESCRIPTION:
         errors.append(f"{name}: description is over {MAX_DESCRIPTION} characters")
 
-    manual = fields.get("disable-model-invocation") is True
+    disabled = fields.get("disable-model-invocation", False)
     openai = directory / "agents" / "openai.yaml"
     policy: dict[str, object] = {}
     if openai.is_file():
         policy = (yaml.safe_load(openai.read_text(encoding="utf-8")) or {}).get(
             "policy"
         ) or {}
-    if manual != (policy.get("allow_implicit_invocation") is False):
+    allowed = policy.get("allow_implicit_invocation", True)
+    if not isinstance(disabled, bool) or not isinstance(allowed, bool):
+        errors.append(f"{name}: invocation flags must be booleans")
+    elif disabled == allowed:
         errors.append(
             f"{name}: disable-model-invocation and agents/openai.yaml disagree"
         )
