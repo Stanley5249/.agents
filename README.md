@@ -25,7 +25,7 @@ bunx skills add ./skills --global --agent claude-code codex pi --skill <name> --
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See the [contribution guide](CONTRIBUTING.md).
 
 ## License
 
