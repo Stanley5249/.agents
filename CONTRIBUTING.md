@@ -1,6 +1,6 @@
 # Contributing
 
-Run `just check` before committing. It requires [just](https://just.systems/), [Bun](https://bun.sh/) for oxfmt, and [uv](https://docs.astral.sh/uv/). It checks formatting, validates skill metadata, and runs the script tests. For inline relative Markdown links, it checks that the target path exists. It does not check anchors or reference-style links.
+Run `just check` before committing. It requires [just](https://just.systems/), [Bun](https://bun.sh/) for oxfmt, and [uv](https://docs.astral.sh/uv/). It checks formatting, validates skill metadata, and runs the script tests.
 
 ## Instructions
 
