@@ -7,7 +7,7 @@ Start with the smallest shape the audience needs, and add sections such as badge
 - Title: with an optional one-line description.
 - Installation: optional, user-facing.
 - Requirements: developer-facing, linking each tool to its installation guide.
-- Commands: point to the justfile for dev recipes. Show direct commands for project CLIs and scripts.
+- Commands: show how to run project CLIs and scripts directly. Point to the justfile for shared development tasks such as `check`.
 - Documents: links to hosted docs, plus relative paths to local docs.
 
 ## Agent instruction files

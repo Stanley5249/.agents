@@ -2,11 +2,11 @@
 
 ## Scope
 
-Add a justfile to most development projects. The package manager runs the tools, and the justfile gives consistent names to recurring dev tasks, including common ways to start an app or service. Skip the justfile if the project has no recurring dev tasks worth naming. See the [Just manual](https://just.systems/man/en/) for syntax.
+Document scripts and app commands with the launcher they use, such as Bun, uv, or Pixi. Call a maintenance script directly even if you run it often. Let the script parse flags and ask for confirmation.
 
-- Run other project CLIs and scripts directly through their normal launcher, such as Bun, uv, or Pixi. Document the direct commands.
-- Make CLIs and scripts self-contained for common usage, while still allowing advanced usage.
-- Keep tool settings, such as which paths to lint, in the tool config or project manifest. Keep shared defaults and validation in config or code so commands behave the same without `just`.
+Use a justfile for shared development tasks. A name like `check` helps contributors find the same task across projects, even if it runs one tool. Add a custom recipe if it runs several steps together or sets up a required environment. Skip the justfile if the project has no shared development tasks.
+
+Keep defaults and validation in the tool's config, the project manifest, or the script so direct calls behave the same as recipes. See the [Just manual](https://just.systems/man/en/) for syntax.
 
 ## Setup
 
@@ -25,7 +25,7 @@ Add a justfile to most development projects. The package manager runs the tools,
 
 ## Standard recipes
 
-- Keep `dev` and `prod` flexible, and prefer the app's own config and launcher. Developers can pass complex arguments to the app directly.
+- Use the app's launcher. Add `dev` or `prod` when starting the app requires shared setup or several steps. Pass complex arguments to the app itself.
 - Reserve `fmt` for formatting. Let `fix` run `fmt`, then the linters' automatic fixes.
 - Use the same formatters in `fmt` and the format step of `check`, including `just --fmt` and `just --fmt --check` for the justfile.
 - Treat warnings as errors in `lint` when the tool supports it.
@@ -52,7 +52,7 @@ Add a justfile to most development projects. The package manager runs the tools,
 
 - Use `[parallel]` for recipes that can run in any order and don't write the same files.
 - Keep parallel output readable with each tool's quiet flag. Failures must still show useful diagnostics.
-- Optionally use `[confirm("...")]` for irreversible work, such as a deploy, release, migration, or deletion.
+- Use `[confirm("...")]` when a recipe performs an irreversible action and the tool does not already ask for confirmation.
 
 ## Arguments
 
@@ -138,7 +138,7 @@ set shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
 ### Confirmation
 
-Use `[confirm]` before deleting build output. This recipe relies on the PowerShell setting above. Automation can opt in with `just --yes clean`:
+This recipe owns the deletion, so it asks for confirmation. It uses the PowerShell setting above. Automation can opt in with `just --yes clean`:
 
 ```just
 # Remove build artifacts.
