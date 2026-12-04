@@ -1,11 +1,9 @@
 ---
 name: project-setup
-description: Scaffold or migrate a repository, or change its tooling, including justfile, oxfmt, pixi, tombi, Zed settings, CI, .gitattributes, licenses, README, agent instruction files, and release notes. Use when creating a project, adopting these conventions, editing any of those files, or formatting files with oxfmt.
+description: Scaffold or migrate a repository, or change its tooling, including oxfmt, pixi, tombi, Zed settings, CI, .gitattributes, licenses, README, agent instruction files, and release notes. Use when creating a project, adopting these conventions, editing any of those files, or formatting files with oxfmt.
 ---
 
 # Project setup
-
-Before adding, changing, or reviewing a `just` recipe, read the [Just repository README](https://github.com/casey/just/blob/master/README.md) and the [justfile guide](references/justfile.md).
 
 Read the reference for each tool you touch, and the `rust`, `python`, or `javascript` skill for each language in the project:
 
