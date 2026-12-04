@@ -8,6 +8,16 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for checks, skill conventions, and com
 
 ## Review
 
+### Judging findings
+
+Assume one person will maintain the code.
+
+- Skip low-impact edge cases unless they affect a supported workflow or cost little to fix and maintain.
+- Recommend the smallest fix that covers the supported workflow.
+- Document unsupported cases rather than add a dependency or special case. Recommend the extra code only if a supported workflow needs it to be correct or safe.
+
+### Editing guidance
+
 Before you finish editing a skill or instruction file:
 
 - Keep one rule per bullet so you can change each rule on its own.
