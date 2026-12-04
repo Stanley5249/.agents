@@ -71,13 +71,15 @@ def existing(path: Path) -> str | None:
 
 
 def registry_value(key: str, name: str) -> object | None:
-    import winreg
+    if sys.platform == "win32":
+        import winreg
 
-    try:
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
-            return winreg.QueryValueEx(handle, name)[0]
-    except OSError:
-        return None
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as handle:
+                return winreg.QueryValueEx(handle, name)[0]
+        except OSError:
+            return None
+    return None
 
 
 # environment
@@ -121,7 +123,7 @@ def cpu_name() -> str | None:
 
 
 def memory_bytes() -> int | None:
-    if PLATFORM == WINDOWS:
+    if sys.platform == "win32":
         import ctypes
 
         class MemoryStatus(ctypes.Structure):
@@ -149,8 +151,8 @@ def memory_bytes() -> int | None:
     return None
 
 
-def gpus() -> list[str] | None:
-    if PLATFORM == WINDOWS:
+def windows_gpus() -> list[str] | None:
+    if sys.platform == "win32":
         import winreg
 
         names = []
@@ -166,6 +168,12 @@ def gpus() -> list[str] | None:
                 except OSError:
                     continue  # The Properties subkey denies access.
         return names
+    return None
+
+
+def gpus() -> list[str] | None:
+    if PLATFORM == WINDOWS:
+        return windows_gpus()
     if PLATFORM == WSL:
         # WSL reads the Windows host registry through interop.
         key = rf"HKLM\{DISPLAY_CLASS}"
@@ -295,13 +303,15 @@ def packages_section() -> Facts:
 
 
 def filesystem(root: str) -> str | None:
-    import ctypes
+    if sys.platform == "win32":
+        import ctypes
 
-    name = ctypes.create_unicode_buffer(32)
-    ok = ctypes.windll.kernel32.GetVolumeInformationW(
-        root, None, 0, None, None, None, name, len(name)
-    )
-    return name.value if ok else None
+        name = ctypes.create_unicode_buffer(32)
+        ok = ctypes.windll.kernel32.GetVolumeInformationW(
+            root, None, 0, None, None, None, name, len(name)
+        )
+        return name.value if ok else None
+    return None
 
 
 def volume(path: str) -> Facts | None:
@@ -313,7 +323,7 @@ def volume(path: str) -> Facts | None:
 
 
 def disk_section() -> Facts:
-    if PLATFORM == WINDOWS:
+    if sys.platform == "win32":
         # A Dev Drive is ReFS, but not every ReFS volume is a Dev Drive.
         volumes = [
             info | {"filesystem": filesystem(root)}
