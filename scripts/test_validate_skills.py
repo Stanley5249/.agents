@@ -31,15 +31,13 @@ def test_accepts_implicit_and_consistent_manual_skills(tmp_path: Path) -> None:
     assert validate(tmp_path) == []
 
 
-def test_reports_a_manual_setting_missing_for_codex(tmp_path: Path) -> None:
+def test_accepts_independent_invocation_settings(tmp_path: Path) -> None:
     skill(
         tmp_path,
         "manual",
         "name: manual\ndescription: Manual.\ndisable-model-invocation: true",
     )
-    assert validate(tmp_path) == [
-        "manual: disable-model-invocation and agents/openai.yaml disagree"
-    ]
+    assert validate(tmp_path) == []
 
 
 def test_reports_a_name_mismatch_and_a_missing_description(tmp_path: Path) -> None:

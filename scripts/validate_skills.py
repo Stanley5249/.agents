@@ -49,10 +49,6 @@ def validate_skill(directory: Path) -> list[str]:
     allowed = policy.get("allow_implicit_invocation", True)
     if not isinstance(disabled, bool) or not isinstance(allowed, bool):
         errors.append(f"{name}: invocation flags must be booleans")
-    elif disabled == allowed:
-        errors.append(
-            f"{name}: disable-model-invocation and agents/openai.yaml disagree"
-        )
 
     errors.extend(
         f"{name}: missing {reference}"
