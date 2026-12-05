@@ -1,42 +1,39 @@
 # Agents
 
-Follow the [contribution guide](CONTRIBUTING.md) for checks and commits.
+Follow the [contribution guide](CONTRIBUTING.md) for commits.
 
 - Changes to [global/AGENTS.md](global/AGENTS.md) affect all agents on this machine.
-- Reinstall edited skills that are already installed. See [Installation](README.md#installation) for the commands.
+- Reinstall edited skills that are already installed.
 - Ask before installing a skill that isn't already installed.
 
-## Review
+## Convention
 
-### Judging findings
+### Scope
 
-Assume one person will maintain the code.
+- Put rules that apply to most tasks in `global/AGENTS.md`.
+- Skills are for specific topics and instructions.
 
-- Skip low-impact edge cases unless they affect a supported workflow or cost little to fix and maintain.
-- Recommend the smallest fix that covers the supported workflow.
-- Document unsupported cases rather than add a dependency or special case. Recommend the extra code only if a supported workflow needs it to be correct or safe.
+### Skills
 
-## Editing instructions and skills
+- Descriptions should say when to load each skill.
+- Use relative paths for references and scripts.
 
-- Keep `global/AGENTS.md` for rules that apply to most tasks and that agents cannot infer or would otherwise have to rediscover.
-- Put topic-specific guidance in a skill whose description says when to use it.
-- Delete instructions that agents already follow by default.
-- Keep the reason next to any rule that stays.
-- Enforce rules that need no exceptions with a check, formatter, or agent configuration when possible.
+## Writing
 
-Before you finish editing a skill or instruction file:
+- Use one rule per bullet to make updating rules easy.
+- Keep each bullet simple and easy to understand.
+- Name tools in prose (GitHub CLI) and put commands in backticks (`gh`).
 
-- Keep one rule per bullet so you can change each rule on its own.
+### Scripts
+
+- Prefer Python instead of shell scripts.
+- Skip and document edge cases that are expensive to support, and omit tests for those cases.
+
+## How to review
+
+Before you finish changes:
+
+- Review your changes against the conventions.
 - Use `/unslop` if available.
-- Open new or changed links to check that they help readers find a source or take the next step.
 - Check related rules for duplicates and remove them.
-- Ask which rule to follow if two rules conflict and neither takes precedence.
-- Name tools in prose and put commands in backticks, as in GitHub CLI (`gh`).
-
-### Skill conventions
-
-- Use relative paths to refer to files within a skill and skill names to refer to other skills.
-- For manual-only skills in Claude Code and Pi, set `disable-model-invocation: true` in `SKILL.md`.
-- For manual-only skills in Codex, set `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
-
-The [skill validator](scripts/validate_skills.py) checks that both settings agree.
+- Ask the user which rule to follow if two rules conflict and neither takes precedence.
