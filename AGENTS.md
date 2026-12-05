@@ -2,10 +2,6 @@
 
 Follow the [contribution guide](CONTRIBUTING.md) for commits.
 
-- Changes to [global/AGENTS.md](global/AGENTS.md) affect all agents on this machine.
-- Reinstall edited skills that are already installed.
-- Ask before installing a skill that isn't already installed.
-
 ## Convention
 
 ### Scope
@@ -34,6 +30,6 @@ Follow the [contribution guide](CONTRIBUTING.md) for commits.
 Before you finish changes:
 
 - Review your changes against the conventions.
-- Use `/unslop` if available.
 - Check related rules for duplicates and remove them.
 - Ask the user which rule to follow if two rules conflict and neither takes precedence.
+- Use `/unslop` if available.
