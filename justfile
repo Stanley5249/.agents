@@ -4,26 +4,27 @@ set default-list
 set shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 
 # Format files
-fmt:
-    bunx oxfmt
-    uv run ruff format
-    just --fmt
+fmt: _oxfmt (_ruff "format") _just-fmt
 
-# Check formatting, lint, types, and skills, then run the tests
-check: _check-format _lint _validate-skills test
+# Check formatting, lint, and types, run tests, and validate skills
+check: (_oxfmt "--check") (_ruff "format" "--check") (_just-fmt "--check") lint test
+    uv run scripts/validate_skills.py
 
 # Run the tests
 test:
     uv run pytest --quiet
 
-_check-format:
-    bunx oxfmt --check
-    uv run ruff format --check
-    just --fmt --check
+# Run lint and type checks
+lint: (_ruff "check") (_pyrefly "check" "--progress-bar=no" "--output-format=min-text")
 
-_lint:
-    uv run ruff check
-    uv run pyrefly check
+_ruff *args:
+    uv run ruff {{ args }}
 
-_validate-skills:
-    uv run scripts/validate_skills.py
+_pyrefly *args:
+    uv run pyrefly {{ args }}
+
+_oxfmt *args:
+    bunx oxfmt@latest {{ args }}
+
+_just-fmt *args:
+    just --fmt {{ args }}
